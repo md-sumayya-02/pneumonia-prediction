@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pneumonia Detection System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="stylesheet" href="/src/components.css" />
+  </head>
+  <body>
+    <!-- App Shell -->
+    <div class="app-container">
+      
+      <!-- Sidebar Navigation -->
+      <nav class="sidebar">
+        <div class="brand">
+          <div class="brand-icon"></span>
+          <h1>PneumoScan</h1>
+        </div>
+        <ul class="nav-links">
+          <li>
+            <a href="#" id="nav-dashboard" class="nav-item active">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              Dashboard
+            </a>
+          </li>
+          <li>
+            <a href="#" id="nav-patients" class="nav-item">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              Patients Data
+            </a>
+          </li>
+        </ul>
+        <!-- Sidebar Footer Removed -->
+      </nav>
+
+      <!-- Main Content Area -->
+      <main class="main-content">
+        <!-- Top App Bar -->
+        <header class="top-bar">
+          <h2 id="page-title">Detection Dashboard</h2>
+          <div class="actions">
+            <button class="icon-btn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- View Container -->
+        <div id="view-container" class="view-container">
+          
+          <!-- View: Dashboard -->
+          <div id="view-dashboard" class="view">
+            <div class="dashboard-grid">
+              <!-- Upload Section -->
+              <div class="glass-card upload-section">
+                <!-- ... content moved from template ... -->
+                <div class="card-header">
+                  <h3>X-Ray Analysis</h3>
+                  <p>Select a patient and upload an X-ray to begin</p>
+                </div>
+                
+                <div class="patient-info-form mb-4">
+                  <div class="form-group mb-2">
+                    <label for="patient-name-input" class="label-sm">Patient Name</label>
+                    <input type="text" id="patient-name-input" class="glass-input" placeholder="e.g. John Doe">
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group w-50">
+                      <label for="patient-age-input" class="label-sm">Age</label>
+                      <input type="number" id="patient-age-input" class="glass-input" placeholder="Age">
+                    </div>
+                    <div class="form-group w-50">
+                      <label for="patient-mobile-input" class="label-sm">Mobile No</label>
+                      <input type="tel" id="patient-mobile-input" class="glass-input" placeholder="Mobile Number">
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="dropzone" id="upload-zone">
+                  <input type="file" id="file-input" accept="image/png, image/jpeg" hidden>
+                  <div class="dropzone-content" id="dropzone-state">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" class="upload-icon" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                    <h4 class="mt-2">Drag & Drop X-ray image here</h4>
+                    <p class="text-muted">or click to browse files (JPG, PNG)</p>
+                  </div>
+                  
+                  <div class="image-preview hidden" id="image-preview-container"></div>
+                  <div class="scanning-overlay hidden" id="scanning-overlay">
+                    <div class="scan-line"></div>
+                    <div class="scan-text">Analyzing Radiograph...</div>
+                  </div>
+                </div>
+                <div class="action-row mt-4">
+                  <button class="btn btn-primary w-100" id="btn-analyze" disabled>Start AI Analysis</button>
+                </div>
+              </div>
+
+              <!-- Details / Processing state -->
+              <div class="glass-card result-section">
+                <div class="card-header">
+                  <h3>Diagnostic Report</h3>
+                  <span class="badge" id="status-badge">Awaiting Image</span>
+                </div>
+
+                <div class="results-container hidden" id="results-display">
+                  <!-- Patient Mini Profile -->
+                  <div class="patient-report-header mb-4" id="report-patient-info">
+                    <div class="profile-badge">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    </div>
+                    <div class="profile-details">
+                      <div class="flex-between">
+                        <h4 id="display-patient-name">Patient Name</h4>
+                        <span class="status-indicator hidden" id="save-status">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                          Saved to Records
+                          <a href="#" class="view-history-link" id="link-to-history">View History</a>
+                        </span>
+                      </div>
+                      <p><span id="display-patient-age">0</span> yrs • <span id="display-patient-mobile">N/A</span></p>
+                      <div class="flex-between">
+                        <p class="text-xs text-muted" id="display-patient-id">ID: PT-0000</p>
+                        <p class="text-xs text-muted" id="display-scan-date">Date: N/A</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Health Condition -->
+                  <div class="health-condition">
+                    <div class="condition-header">
+                      <span class="label">Condition Detected:</span>
+                      <span class="value critical" id="condition-value">Viral Pneumonia</span>
+                    </div>
+                    <p class="clinical-desc" id="condition-desc">Opacity detected in lower left lobe consistent with viral infection patterns.</p>
+                  </div>
+
+                  <!-- Risk Meter -->
+                  <div class="risk-meter-container">
+                    <h4 id="risk-level-title">Confidence & Risk Level</h4>
+                    <p id="risk-desc" class="risk-desc-text">High Risk - Recommended Consultation</p>
+                    
+                    <div class="circular-progress" id="risk-progress">
+                      <svg viewBox="0 0 36 36" class="circular-chart">
+                        <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <path class="circle" id="risk-circle-path" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        <text x="18" y="20.35" class="percentage" id="risk-percentage">0%</text>
+                      </svg>
+                    </div>
+                  </div>
+
+                  <!-- Detailed Report Section -->
+                  <div class="report-details mt-4" id="report-details">
+                    <div class="detail-group">
+                      <h5><svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="icon-warning" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg> Precautions</h5>
+                      <ul id="list-precautions" class="detail-list"></ul>
+                    </div>
+                    <div class="detail-group mt-3">
+                      <h5><svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="icon-action" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg> Recommended Actions</h5>
+                      <ul id="list-actions" class="detail-list"></ul>
+                    </div>
+                  </div>
+                  
+                  <button class="btn btn-outline w-100 mt-4" id="btn-report">Generate PDF Report</button>
+                </div>
+
+                <div class="placeholder-state" id="results-placeholder">
+                  <div class="pulse-ring"></div>
+                  <p>Ready for analysis</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- View: Patients -->
+          <div id="view-patients" class="view hidden">
+            <div class="view-header mb-4">
+              <h3 class="view-title">Recent Scans</h3>
+              <p class="text-sm text-muted">A history of all diagnostic reports and analyzed radiographs.</p>
+            </div>
+            
+            <div class="glass-card">
+              <div class="table-toolbar">
+                <div class="search-box">
+                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                   <input type="text" id="patient-search" placeholder="Search by name, ID or mobile...">
+                </div>
+              </div>
+              
+              <div class="table-container">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Patient ID</th>
+                      <th>Name</th>
+                      <th>Age</th>
+                      <th>Mobile No</th>
+                      <th>Scan Date</th>
+                      <th>Risk Level</th>
+                      <th>Scan Image</th>
+                    </tr>
+                  </thead>
+                  <tbody id="patients-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </main>
+    </div>
+
+    <!-- Modals (Still managed separately) -->
+    <!-- ... -->
+
+
+    <!-- Scan Modal -->
+    <div id="scan-modal" class="modal hidden">
+      <div class="modal-content glass-card">
+        <div class="modal-header">
+          <h3 id="modal-title">Patient Scan</h3>
+          <button class="icon-btn" id="close-modal">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <img src="/mock_chest_xray.png" alt="X-Ray Scan" class="modal-img">
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Patient Modal -->
+    <div id="add-patient-modal" class="modal hidden">
+      <div class="modal-content glass-card">
+        <div class="modal-header">
+          <h3>Add New Patient</h3>
+          <button class="icon-btn" id="close-add-modal">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="add-patient-form" class="app-form">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input type="text" id="patient-name" placeholder="Enter patient name" required>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Age</label>
+                <input type="number" id="patient-age" placeholder="Age" required>
+              </div>
+              <div class="form-group">
+                <label>Gender</label>
+                <select id="patient-gender">
+                  <option value="M">Male</option>
+                  <option value="F">Female</option>
+                  <option value="O">Other</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 mt-4">Save Patient Record</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

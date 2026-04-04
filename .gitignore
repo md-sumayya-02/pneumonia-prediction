@@ -3,16 +3,20 @@ __pycache__/
 *.py[cod]
 *$py.class
 venv/
+.venv/
 .env
 
-# Node
+# Node.js
+**/node_modules/
 node_modules/
-/PneumoniaProject/frontend/node_modules/
 /frontend/node_modules/
 dist/
 dist-ssr/
 *.local
 
-# OS
+# Logs and OS files
+*.log
 .DS_Store
 Thumbs.db
+.vscode/
+.idea/

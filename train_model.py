@@ -9,7 +9,7 @@ from sklearn.metrics import accuracy_score, classification_report
 import joblib
 
 print("Loading dataset...")
-df = pd.read_csv('data/csv/test.csv')
+df = pd.read_csv('data/csv/test.csv', index_col=0)
 print(f"Dataset shape: {df.shape}")
 print(f"Label column values: {df['type'].unique()}")
 print(f"Label distribution:\n{df['type'].value_counts()}")

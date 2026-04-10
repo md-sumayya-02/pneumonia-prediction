@@ -3,7 +3,7 @@ let allPatients = [];
 export async function refreshPatientsTable() {
   const tableBody = document.getElementById('patients-table-body');
   try {
-    const response = await fetch('http://localhost:8080/api/patients');
+    const response = await fetch('http://localhost:8000/api/patients');
     const data = await response.json();
     allPatients = data;
     renderTable(allPatients, tableBody);
@@ -57,7 +57,7 @@ function openScanModal(patientName, imageName) {
   if (!scanModal) return;
   scanModalTitle.textContent = patientName + "'s Scan";
   if (scanModalImg && imageName) {
-    scanModalImg.src = `http://localhost:8080/static/images/${imageName}`;
+    scanModalImg.src = `http://localhost:8000/static/images/${imageName}`;
   }
   scanModal.classList.remove('hidden');
 }

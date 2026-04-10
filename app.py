@@ -2,8 +2,9 @@ import os
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from werkzeug.utils import secure_filename
-import psycopg2
+import mysql.connector
 from dotenv import load_dotenv
+from datetime import datetime
 import imgprocessing as i
 import joblib
 
@@ -15,10 +16,10 @@ CORS(app)  # Allow cross-origin requests from frontend
 
 app.config["UPLOADED_PHOTOS_DEST"] = "static/images"
 
-# PostgreSQL connection utility
+# MySQL connection utility
 def get_db_connection():
-    conn = psycopg2.connect(
-        dbname=os.getenv('DB_NAME'),
+    conn = mysql.connector.connect(
+        database=os.getenv('DB_NAME'),
         user=os.getenv('DB_USER'),
         password=os.getenv('DB_PASS'),
         host=os.getenv('DB_HOST'),
@@ -35,13 +36,13 @@ def init_db():
     cur = conn.cursor()
     cur.execute('''
         CREATE TABLE IF NOT EXISTS patients (
-            id SERIAL PRIMARY KEY,
+            id INT AUTO_INCREMENT PRIMARY KEY,
             patient_id VARCHAR(50) UNIQUE NOT NULL,
             name VARCHAR(100) NOT NULL,
             age_gender VARCHAR(50) NOT NULL,
             mobile_no VARCHAR(20),
             image_path TEXT,
-            last_scan_date DATE DEFAULT CURRENT_DATE,
+            last_scan_date DATE,
             risk_level VARCHAR(50) DEFAULT 'N/A',
             status VARCHAR(50) DEFAULT 'warning',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -146,6 +147,12 @@ def analyze():
         if predicted_class == 1:
             message = "Opacity detected in lung fields consistent with infection patterns. Clinical correlation is recommended."
             risk_description = f"{risk_label} Risk - Potential Pneumonia"
+            reason_title = "Analysis Reasoning (Pneumonia Detected)"
+            reason_details = [
+                "Presence of alveolar opacities or consolidation in lung regions.",
+                "Increased radiopacity consistent with fluid accumulation or lobar involvement.",
+                "Blurred cardiopulmonary borders or diaphragmatic silhouettes."
+            ]
             precautions = [
                 "Wear a surgical mask to prevent potential spread of infection.",
                 "Maintain strict hand hygiene and use sanitizers frequently.",
@@ -160,6 +167,12 @@ def analyze():
         else:
             message = "Clear lung fields with no significant opacities detected. Normal respiratory profile."
             risk_description = f"{risk_label} Risk - Normal Lungs"
+            reason_title = "Analysis Reasoning (Normal)"
+            reason_details = [
+                "Clear lung parenchyma without evidence of active consolidation.",
+                "Cardiomediastinal silhouette remains within normal limits.",
+                "Well-defined costophrenic angles and hemidiaphragms."
+            ]
             precautions = [
                 "Continue maintaining standard respiratory hygiene.",
                 "Pursue regular physical activity and a balanced diet."
@@ -195,6 +208,8 @@ def analyze():
             "risk_label": risk_label,
             "risk_description": risk_description,
             "message": message,
+            "reason_title": reason_title,
+            "reason_details": reason_details,
             "precautions": precautions,
             "actions": actions,
             "patient": {
@@ -209,4 +224,4 @@ def analyze():
         return jsonify({"error": str(e)}), 500
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=8080, debug=True)
+    app.run(host="127.0.0.1", port=8000, debug=True)

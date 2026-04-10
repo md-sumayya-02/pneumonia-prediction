@@ -122,7 +122,7 @@ export function initDashboard() {
     statusBadge.className = 'badge warning';
     
     try {
-      const response = await fetch('http://localhost:8080/api/analyze', {
+      const response = await fetch('http://localhost:8000/api/analyze', {
         method: 'POST',
         body: formData
       });
@@ -147,6 +147,21 @@ export function initDashboard() {
         conditionValue.textContent = data.condition;
         conditionDesc.textContent = data.message;
         riskDesc.textContent = data.risk_description;
+        
+        // Populate reasoning details
+        const reasonTitle = document.getElementById('reason-title');
+        const reasonDetails = document.getElementById('reason-details');
+        if (reasonTitle) reasonTitle.textContent = data.reason_title || "Analysis Reasoning";
+        if (reasonDetails) {
+          reasonDetails.innerHTML = '';
+          if (data.reason_details && Array.isArray(data.reason_details)) {
+            data.reason_details.forEach(detail => {
+              const li = document.createElement('li');
+              li.textContent = detail;
+              reasonDetails.appendChild(li);
+            });
+          }
+        }
         
         // Clear and populate precautions
         listPrecautions.innerHTML = '';
@@ -192,7 +207,7 @@ export function initDashboard() {
       btnAnalyze.disabled = false;
       statusBadge.textContent = 'Network Error';
       statusBadge.className = 'badge warning';
-      alert('Failed to connect to the analysis server. Make sure the Flask backend is running on port 8080.');
+      alert('Failed to connect to the analysis server. Make sure the Flask backend is running on port 8000.');
     } finally {
       window.isAnalyzing = false;
     }

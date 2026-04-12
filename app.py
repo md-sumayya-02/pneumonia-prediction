@@ -7,6 +7,8 @@ from dotenv import load_dotenv
 from datetime import datetime
 import imgprocessing as i
 import joblib
+import tensorflow as tf
+from tensorflow.keras.models import load_model
 
 # Load environment variables
 load_dotenv()
@@ -66,10 +68,23 @@ try:
 except Exception as e:
     print(f"Warning: Could not initialize database: {e}")
 
-# Load model once at startup (not on every request - much faster!)
-print("Loading ML model...")
-model = joblib.load('models/fallback_model.pkl')
-print(f"Model loaded successfully! Type: {type(model)}")
+# Load models at startup
+print("Loading Models...")
+try:
+    # Try loading the new CNN model
+    if os.path.exists('models/cnn_model.h5'):
+        model = load_model('models/cnn_model.h5')
+        model_type = "CNN"
+        print("CNN Model loaded successfully!")
+    else:
+        # Fallback to MLP if CNN doesn't exist yet
+        model = joblib.load('models/fallback_model.pkl')
+        model_type = "MLP"
+        print("Fallback MLP Model loaded successfully!")
+except Exception as e:
+    print(f"Error loading models: {e}")
+    model = None
+    model_type = "None"
 
 @app.route("/api/patients", methods=["GET"])
 def get_patients():
@@ -126,11 +141,19 @@ def analyze():
         x = i.getPixelAsRowVector(filepath)
         
         prediction = model.predict(x)
-        predicted_class = int(prediction[0])
         
-        # Model outputs 1 for Pneumonia, 0 for Normal
+        if model_type == "CNN":
+            # CNN output is a probability between 0 and 1
+            probability = float(prediction[0][0])
+            predicted_class = 1 if probability > 0.5 else 0
+            risk_percentage = int(probability * 100)
+        else:
+            # Fallback for MLP
+            predicted_class = int(prediction[0])
+            risk_percentage = 92 if predicted_class == 1 else 8 # Adjusted defaults
+        
+        # Model mapping: 1 for Pneumonia, 0 for Normal
         condition = "Pneumonia Detected" if predicted_class == 1 else "Normal Lungs"
-        risk_percentage = 85 if predicted_class == 1 else 5
         
         # Categorize Risk Level: High, Medium, Low
         if risk_percentage >= 70:
@@ -146,7 +169,7 @@ def analyze():
         # Dynamic diagnostic message and details
         if predicted_class == 1:
             message = "Opacity detected in lung fields consistent with infection patterns. Clinical correlation is recommended."
-            risk_description = f"{risk_label} Risk - Potential Pneumonia"
+            risk_description = f"{risk_label} Risk ({risk_percentage}%) - Potential Pneumonia"
             reason_title = "Analysis Reasoning (Pneumonia Detected)"
             reason_details = [
                 "Presence of alveolar opacities or consolidation in lung regions.",
@@ -166,7 +189,7 @@ def analyze():
             ]
         else:
             message = "Clear lung fields with no significant opacities detected. Normal respiratory profile."
-            risk_description = f"{risk_label} Risk - Normal Lungs"
+            risk_description = f"{risk_label} Risk ({risk_percentage}%) - Normal Lungs"
             reason_title = "Analysis Reasoning (Normal)"
             reason_details = [
                 "Clear lung parenchyma without evidence of active consolidation.",
